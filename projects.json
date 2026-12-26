@@ -1,0 +1,110 @@
+[
+  {
+    "id": "smudge-tara",
+    "title": "Zakładki e-Paper: Tara & Smudge",
+    "category": "Embedded",
+    "status": "W budowie",
+    "summary": "Ultrapłaska interaktywna zakładka do książki dla siostry z emocjonalnym zwierzakiem na ekranie e-Ink, strefą głaskania pod papierem, czujnikiem światła i obudową Sandwich.",
+    "hardware": [
+      "Seeed Xiao ESP32-S3",
+      "Waveshare E-paper 2.13\"",
+      "Li-Pol 400 mAh",
+      "Fotorezystor GL5528",
+      "Taśma miedziana",
+      "Membrana piezo"
+    ],
+    "notes": "Wyświetlacz pozbawiony czarnego gniazda 40-pin, obudowa warstwowa z tektury introligatorskiej (beermata 1,5 mm i 2 mm) oraz papieru 300 g zalaminowanego na zimno. Wykrywa otwarcie książki (fotorezystor), reaguje na głaskanie pojemnościowe na pinie D9 i odtwarza dźwięki przez piezo. W kodzie dodana nagroda za 7 dni serii (bandana) oraz 14 dni (korona)."
+  },
+  {
+    "id": "aveo-cockpit",
+    "title": "Chevrolet Aveo 2009 — Cyfrowa gałka & Kokpit",
+    "category": "Automotive",
+    "status": "Prototyp",
+    "summary": "System telemetryczny do Chevroleta Aveo 3D: okrągły wyświetlacz 1,28\" na szczycie gałki biegów, bezdotykowa detekcja biegów na czujnikach Halla oraz alarm ruszania z dwójki.",
+    "hardware": [
+      "ESP32-S3 SuperMini",
+      "GC9A01 1.28\"",
+      "Keyestudio PLUS",
+      "CD74HC4067",
+      "Czujniki Halla A3144",
+      "Buzzer SFM-27",
+      "MINI-360"
+    ],
+    "notes": "Czujniki Halla (A3144 / KY-003) zamontowane nieruchomo pod mieszkiem wykrywają magnes na drążku, eliminując ryzyko łamania kabli. Multiplekser CD74HC4067 zbiera sygnały z biegów 1–5 i R na jednym pinie Keyestudio PLUS w podłokietniku, które wysyła dane po UART do ekranu w gałce (drukowanej z PETG/ASA pod pierścień wstecznego). Osobny czujnik przy pedale sprzęgła wyzwala alarm przy próbie ruszenia z 2. biegu."
+  },
+  {
+    "id": "cpu-8bit",
+    "title": "8-bitowy CPU od zera & Bare-Metal AVR",
+    "category": "Digital",
+    "status": "W trakcie",
+    "summary": "Budowa własnego procesora od pojedynczych tranzystorów i bramek logicznych w stylu Bena Eatera oraz ścieżka Nand2Tetris zwieńczona gołym mikrokontrolerem ATmega328P-U.",
+    "hardware": [
+      "BC547B",
+      "CD4069BE / CD4081BE / CD4071BD",
+      "SN74HC595N",
+      "CD4026BE",
+      "NE555P",
+      "ATmega328P-U"
+    ],
+    "notes": "Projekt realizowany etapami: zegar z trybem krokowym (single-step), przerzutniki RS/D, rejestr przesuwny 74HC595 jako port wyjściowy GPIO, sumator binarny (ALU) oraz licznik rozkazów. Finał obejmuje uruchomienie gołego układu ATmega328P-U z kwarcem 16 MHz i kondensatorami 22 pF programowanego bezpośrednio przez rejestry sprzętowe w C."
+  },
+  {
+    "id": "music-player",
+    "title": "Mini odtwarzacz MP3 z ekranem OLED",
+    "category": "Embedded",
+    "status": "Planowany",
+    "summary": "Kompaktowy prezentowy odtwarzacz muzyki z animacjami na czarnym ekranie OLED (opcjonalnie z piramidką hologramową) oraz fizycznym przyciskiem startowym.",
+    "hardware": [
+      "ESP32-S3 SuperMini",
+      "OLED 0.96\" SSD1306",
+      "DFPlayer Mini",
+      "Głośnik 3W 4Ω",
+      "KY-004 / KY-021"
+    ],
+    "notes": "Karta microSD obsługuje pliki MP3 odtwarzane przez DFPlayer Mini. Wyświetlacz I2C o rozdzielczości 128×64 px zapewnia wysoki kontrast pod efekt lewitującej animacji."
+  },
+  {
+    "id": "bouquet-3d",
+    "title": "Wirtualny bukiet 3D w ASCII",
+    "category": "Software",
+    "status": "Ukończony",
+    "summary": "Interaktywna strona w czystym HTML5 Canvas renderująca obracający się bukiet 3D z cieniowaniem znakami ASCII, przygotowana do hostowania jako lekki link.",
+    "hardware": [
+      "HTML5 Canvas",
+      "Vanilla JS",
+      "ASCII Shading"
+    ],
+    "notes": "Silnik oblicza w czasie rzeczywistym rotację 3D w osiach X/Y, bufor głębokości (Z-buffer) oraz iloczyn skalarny normalnych względem źródła światła, dobierając odpowiedni znak z rampy ASCII i kolor RGB. Obsługuje przeciąganie myszą oraz dotykiem."
+  },
+  {
+    "id": "walle-stark-lab",
+    "title": "WALL-E, Reaktor Łukowy & Warsztat Lab",
+    "category": "Robotics",
+    "status": "Eksperymenty",
+    "summary": "Mechanika i sensoryka do robota WALL-E, projektów Tony Stark oraz narzędzi laboratoryjnych: siłownik liniowy z CD/DVD, silnik krokowy 28BYJ-48 i obrotomierz.",
+    "hardware": [
+      "28BYJ-48 + ULN2003",
+      "Siłownik CD/DVD",
+      "SG90",
+      "KY-025",
+      "KY-016",
+      "WS2812B 4x4"
+    ],
+    "notes": "Wykorzystanie podzespołów z odzysku: miniaturowy bipolarny silnik krokowy ze śrubą pociągową z napędu optycznego jako precyzyjny siłownik liniowy, kontaktron KY-025 jako czujnik pozycji bazowej (home position) lub obrotomierz RPM mieszadła magnetycznego oraz matryca WS2812B / dioda RGB KY-016 do sygnalizacji stanów."
+  },
+  {
+    "id": "rc-car",
+    "title": "Autko RC dla bratanka",
+    "category": "Robotics",
+    "status": "Planowany",
+    "summary": "Prosty bezprzewodowy model RC z napędem różnicowym lub skrętnym serwem oraz kontrolerem opartym o klasyczny drążek joysticka.",
+    "hardware": [
+      "ESP32-S3 SuperMini",
+      "DRV8833",
+      "SG90",
+      "Joystick KY-023",
+      "Silnik FA-130"
+    ],
+    "notes": "Mostek H DRV8833 steruje kierunkiem i prędkością silnika prądu stałego, podczas gdy serwo SG90 odpowiada za skręt. W padzie zastosowano analogowy joystick KY-023."
+  }
+]

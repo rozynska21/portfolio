@@ -1,474 +1,796 @@
 <!DOCTYPE html>
-<html lang="pl" class="scroll-smooth">
+<html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AIR. — Agnieszka Iwona Różyńska</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIR. — Agnieszka Iwona Różyńska</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #121216;
+      --surface-hover: #18181e;
+      --border: #23232a;
+      --text: #f1f1f4;
+      --muted: #8b8b96;
+      --accent: #00e5ff;
+      --accent-dim: rgba(0, 229, 255, 0.12);
+      --danger: #ff5252;
+      --danger-dim: rgba(255, 82, 82, 0.12);
+    }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        bg: '#0a0a0c',
-                        surface: '#121216',
-                        surfaceHover: '#17171c',
-                        cyanGlow: '#00e5ff',
-                        slateBorder: '#222229',
-                    }
-                }
-            }
-        }
-    </script>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <style>
-        body {
-            background-color: #0a0a0c;
-            background-image:
-                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 40px 40px;
-            background-attachment: fixed;
-        }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0a0a0c; }
-        ::-webkit-scrollbar-thumb { background: #222229; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.5); }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-        .card-enter {
-            animation: fadeInUp 0.35s ease forwards;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 12, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark span {
+      color: var(--accent);
+    }
+
+    .brand-name {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+
+    main {
+      padding: 40px 0 72px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn, .btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .filter-btn:hover, .btn:hover {
+      border-color: #3a3a45;
+      color: var(--text);
+    }
+
+    .filter-btn.active, .btn-accent {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: rgba(0, 229, 255, 0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--danger-dim);
+      border-color: rgba(255, 82, 82, 0.4);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 82, 82, 0.22);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .count-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: #3a3a45;
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      color: var(--muted);
+    }
+
+    .card-category {
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-summary {
+      font-size: 0.9rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      color: #c5c5d0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .status-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      grid-column: 1 / -1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px;
+      position: relative;
+    }
+
+    .modal-sm {
+      max-width: 420px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: #3a3a45;
+    }
+
+    .modal-meta {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .modal h2 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      padding-right: 36px;
+    }
+
+    .modal-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-section h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.94rem;
+      color: #d4d4dc;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: "Cascadia Code", "Consolas", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input, .field textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-link {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      padding: 4px 0;
+    }
+
+    .admin-link:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .brand-name, .header-meta { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="text-zinc-200 font-sans antialiased selection:bg-cyanGlow/25 selection:text-cyanGlow overflow-x-hidden">
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">AIR<span>.</span></span>
+        <span class="brand-name">Agnieszka Iwona Różyńska</span>
+      </a>
+      <div class="header-right">
+        <div class="header-meta">PROJEKTY · HARDWARE &amp; CODE</div>
+        <button class="btn btn-accent hidden" id="addProjectBtn">+ Dodaj projekt</button>
+      </div>
+    </div>
+  </header>
 
-    <!-- PASEK NAWIGACJI -->
-    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-[#0a0a0c]/85 border-b border-slateBorder">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="#" class="flex items-center gap-3 group shrink-0">
-                <div class="w-9 h-9 rounded-lg bg-surface border border-slateBorder flex items-center justify-center group-hover:border-cyanGlow/60 transition-colors">
-                    <span class="font-mono font-bold text-white text-sm tracking-tight">A<span class="text-cyanGlow">.</span></span>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <span class="font-sans font-bold text-white tracking-tight text-base">AIR<span class="text-cyanGlow">.</span></span>
-                    <span class="hidden sm:inline text-slate-600">·</span>
-                    <span class="hidden sm:inline text-xs font-mono text-zinc-400">Agnieszka Iwona Różyńska</span>
-                </div>
-            </a>
-
-            <button onclick="openAddProjectModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-medium bg-cyanGlow/10 text-cyanGlow border border-cyanGlow/40 hover:bg-cyanGlow hover:text-[#0a0a0c] transition-all">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Dodaj projekt</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- NAGŁÓWEK GŁÓWNY (HERO) -->
-    <section class="pt-14 pb-10 sm:pt-20 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slateBorder pb-10">
-            <div class="space-y-3">
-                <div class="font-mono text-xs text-cyanGlow tracking-widest uppercase">
-                    AIR · Index Projektów
-                </div>
-                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white">
-                    Agnieszka Iwona Różyńska
-                </h1>
-                <p class="font-mono text-xs sm:text-sm text-zinc-400">
-                    Elektronika · Embedded · Systemy Biomedyczne · Prototypy
-                </p>
-            </div>
-
-            <div class="flex items-center gap-6 font-mono text-xs text-zinc-400 shrink-0">
-                <div>
-                    <div class="text-2xl font-bold text-white" id="stat-projects">7</div>
-                    <div class="text-[11px] uppercase tracking-wider text-zinc-500">Projektów</div>
-                </div>
-                <div class="h-8 w-px bg-slateBorder"></div>
-                <div>
-                    <div class="text-2xl font-bold text-cyanGlow">AGH</div>
-                    <div class="text-[11px] uppercase tracking-wider text-zinc-500">Inżynieria</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- SEKCJA PROJEKTÓW I FILTROWANIA -->
-    <section id="projekty" class="pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div class="flex flex-wrap gap-2" id="filter-container">
-                <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-cyanGlow text-[#0a0a0c]">
-                    Wszystkie
-                </button>
-                <button data-filter="Inżynieria & CPU" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-zinc-400 border border-slateBorder hover:border-cyanGlow/50 hover:text-white">
-                    Inżynieria &amp; CPU
-                </button>
-                <button data-filter="Egzoszkielet & Biomedyczne" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-zinc-400 border border-slateBorder hover:border-cyanGlow/50 hover:text-white">
-                    Egzoszkielet &amp; Biomedyczne
-                </button>
-                <button data-filter="Chevrolet Aveo 2009" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-zinc-400 border border-slateBorder hover:border-cyanGlow/50 hover:text-white">
-                    Chevrolet Aveo 2009
-                </button>
-                <button data-filter="Prezenty & Kreatywne" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-zinc-400 border border-slateBorder hover:border-cyanGlow/50 hover:text-white">
-                    Prezenty &amp; Kreatywne
-                </button>
-                <button data-filter="Warsztat & Inne" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-zinc-400 border border-slateBorder hover:border-cyanGlow/50 hover:text-white">
-                    Warsztat &amp; Inne
-                </button>
-            </div>
-        </div>
-
-        <!-- Siatka kart projektów -->
-        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- Generowane przez JS -->
-        </div>
-    </section>
-
-    <!-- STOPKA -->
-    <footer class="border-t border-slateBorder bg-[#0a0a0c] py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
-            <div class="flex items-center gap-2.5">
-                <span class="text-white font-bold">AIR<span class="text-cyanGlow">.</span></span>
-                <span>—</span>
-                <span>Agnieszka Iwona Różyńska © 2026</span>
-            </div>
-            <button onclick="openAddProjectModal()" class="text-cyanGlow hover:underline transition-colors">
-                + Dodaj projekt
-            </button>
-        </div>
-    </footer>
-
-    <!-- MODAL SZCZEGÓŁÓW PROJEKTU -->
-    <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-surface border border-slateBorder shadow-2xl p-6 sm:p-8">
-            <button onclick="closeProjectModal()" class="absolute top-4 right-4 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Zamknij">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span id="modal-category" class="font-mono text-[11px] px-2.5 py-1 rounded bg-[#0a0a0c] border border-slateBorder text-cyanGlow"></span>
-                <span id="modal-status" class="font-mono text-[11px] px-2.5 py-1 rounded bg-[#0a0a0c] border border-slateBorder text-zinc-300"></span>
-            </div>
-
-            <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold text-white mb-4"></h3>
-            <p id="modal-description" class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6"></p>
-
-            <div class="mb-6">
-                <h4 class="font-mono text-xs text-zinc-500 uppercase tracking-wider mb-3">Komponenty i technologie</h4>
-                <div id="modal-tags" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <div class="rounded-xl bg-[#0a0a0c] border border-slateBorder p-4">
-                <h4 class="font-mono text-xs text-cyanGlow uppercase tracking-wider mb-2">Notatki techniczne</h4>
-                <pre id="modal-notes" class="font-mono text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed"></pre>
-            </div>
-        </div>
+  <main class="container">
+    <div class="controls">
+      <div class="filters" id="filters"></div>
+      <div class="controls-right">
+        <div class="count-label" id="countLabel">Ładowanie...</div>
+      </div>
     </div>
 
-    <!-- MODAL DODAWANIA PROJEKTU (localStorage) -->
-    <div id="addProjectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-surface border border-slateBorder shadow-2xl p-6">
-            <button onclick="closeAddProjectModal()" class="absolute top-4 right-4 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Zamknij">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <h3 class="text-xl font-bold text-white mb-1">Dodaj projekt</h3>
-            <p class="text-xs text-zinc-400 mb-5">Zapisywane lokalnie w przeglądarce (localStorage).</p>
-
-            <form onsubmit="handleAddProject(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-mono text-zinc-400 mb-1">Tytuł projektu *</label>
-                    <input id="new-title" type="text" required placeholder="np. Czujnik oświetlenia do biurka" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-mono text-zinc-400 mb-1">Kategoria</label>
-                        <select id="new-category" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none">
-                            <option value="Inżynieria & CPU">Inżynieria &amp; CPU</option>
-                            <option value="Egzoszkielet & Biomedyczne">Egzoszkielet &amp; Biomedyczne</option>
-                            <option value="Chevrolet Aveo 2009">Chevrolet Aveo 2009</option>
-                            <option value="Prezenty & Kreatywne">Prezenty &amp; Kreatywne</option>
-                            <option value="Warsztat & Inne">Warsztat &amp; Inne</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-mono text-zinc-400 mb-1">Status</label>
-                        <select id="new-status" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none">
-                            <option value="W budowie">W budowie</option>
-                            <option value="Gotowe">Gotowe</option>
-                            <option value="Planowane">Planowane</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-zinc-400 mb-1">Krótki opis *</label>
-                    <textarea id="new-desc" required rows="2" placeholder="Opisz krótko cel i działanie projektu..." class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-zinc-400 mb-1">Notatki techniczne</label>
-                    <textarea id="new-notes" rows="3" placeholder="Szczegóły połączeń, zasilanie, architektura..." class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-zinc-400 mb-1">Tagi / komponenty (po przecinku)</label>
-                    <input id="new-tags" type="text" placeholder="np. ESP32, I2C, C++" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0c] border border-slateBorder text-sm text-white focus:border-cyanGlow focus:outline-none">
-                </div>
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeAddProjectModal()" class="px-4 py-2 rounded-lg text-xs font-mono text-zinc-400 hover:text-white">Anuluj</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg text-xs font-mono font-bold bg-cyanGlow text-[#0a0a0c] hover:opacity-90 transition-opacity">Zapisz projekt</button>
-                </div>
-            </form>
-        </div>
+    <div class="grid" id="grid">
+      <div class="status-box">Wczytywanie listy projektów...</div>
     </div>
+  </main>
 
-    <!-- TOAST -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
-        <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-cyanGlow/40 shadow-2xl text-xs font-mono text-white">
-            <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-            <span id="toast-message">Zapisano!</span>
-        </div>
+  <footer>
+    <div class="container footer-inner">
+      <span>AIR. — Agnieszka Iwona Różyńska · Katalog projektów</span>
+      <div>
+        <button class="admin-link" id="authBtn">Edycja (zaloguj)</button>
+      </div>
     </div>
+  </footer>
 
-    <script>
-        const defaultProjects = [
-            {
-                id: 'air-bio-1',
-                title: "Praca inżynierska AGH: Moduł detekcji intencji ruchu",
-                category: "Egzoszkielet & Biomedyczne",
-                status: "W budowie",
-                icon: "activity",
-                description: "System pomiarowy dla egzoszkieletu kończyny dolnej oparty na ESP32-WROOM, czujnikach nacisku FlexiForce A201 i FSR402 oraz 3 jednostkach IMU po I2C z transmisją Bluetooth Serial 100 Hz.",
-                tags: ["ESP32-WROOM", "3× FlexiForce A201", "FSR402", "3× MPU9250/MPU6050", "Bluetooth Serial 100 Hz"],
-                notes: "Architektura pomiarowa:\n• 3× FlexiForce A201 z buforami napięciowymi\n• Czujnik FSR402 na śródstopiu\n• 3× MPU9250/MPU6050 na magistrali I2C\n• Strumieniowanie danych przez Bluetooth Serial (100 Hz)"
-            },
-            {
-                id: 'air-gift-1',
-                title: "Zakładka e-Paper: Tara & Smudge",
-                category: "Prezenty & Kreatywne",
-                status: "W budowie",
-                icon: "book-open",
-                description: "Spersonalizowana zakładka do książki na Seeed Xiao ESP32-S3 z ekranem Waveshare 2.13\", ogniwem Li-Pol 400 mAh, dotykiem z taśmy miedzianej oraz ultracienką obudową z tektury introligatorskiej i taśmy Kapton.",
-                tags: ["Seeed Xiao ESP32-S3", "Waveshare 2.13\"", "Li-Pol 400 mAh", "Taśma miedziana", "Kapton"],
-                notes: "Konstrukcja bez druku 3D:\n• Bateria Li-Pol 400 mAh 3.7V\n• Strefa dotykowa z taśmy miedzianej\n• Obudowa z tektury introligatorskiej i taśmy Kapton"
-            },
-            {
-                id: 'air-aveo-1',
-                title: "Chevrolet Aveo 2009 — Kokpit & Cyfrowa gałka",
-                category: "Chevrolet Aveo 2009",
-                status: "W budowie",
-                icon: "car",
-                description: "Pakiet modyfikacji pokładowych na Arduino: okrągły ekran GC9A01 w gałce zmiany biegów, czujniki Halla A3144 na multiplekserze CD74HC4067 oraz alarm ruszania z 2. biegu.",
-                tags: ["GC9A01", "A3144 Hall", "CD74HC4067", "Arduino", "12V Auto"],
-                notes: "Moduły systemu:\n• Okrągły wyświetlacz GC9A01 w gałce biegów\n• Detekcja pozycji przez czujniki Halla A3144\n• Multiplekser analogowy/cyfrowy CD74HC4067\n• Alarm ostrzegający przed ruszaniem z 2. biegu"
-            },
-            {
-                id: 'air-cpu-1',
-                title: "8-bit CPU & Bare-Metal AVR od zera",
-                category: "Inżynieria & CPU",
-                status: "W budowie",
-                icon: "cpu",
-                description: "Budowa komputera i mikrokontrolera od podstaw na płytce stykowej: dyskretne tranzystory BC547B, bramki CD4069BE i CD4081BE, rejestr SN74HC595N, zegar NE555P oraz goły ATmega328P-U.",
-                tags: ["BC547B", "CD4069BE", "CD4081BE", "SN74HC595N", "NE555P", "ATmega328P-U"],
-                notes: "Etapy podejścia od pierwszych zasad:\n• Logika dyskretna na tranzystorach BC547B\n• Układy CMOS: CD4069BE, CD4081BE\n• Rejestr przesuwny SN74HC595N i zegar NE555P\n• Programowanie bare-metal ATmega328P-U na płytce stykowej"
-            },
-            {
-                id: 'air-gift-2',
-                title: "Autko RC dla bratanka",
-                category: "Prezenty & Kreatywne",
-                status: "W budowie",
-                icon: "gamepad-2",
-                description: "Projekt bezprzewodowo sterowanego autka na ESP32-S3 z wykorzystaniem sterowników silników DRV8825/DRV8833.",
-                tags: ["ESP32-S3", "DRV8825/DRV8833", "Sterowanie bezprzewodowe", "DIY"],
-                notes: "Założenia projektu:\n• Kontroler główny ESP32-S3\n• Sterowniki silników DRV8825/DRV8833\n• Bezprzewodowe sterowanie"
-            },
-            {
-                id: 'air-gift-3',
-                title: "Interaktywny prezent 3D ASCII & Odtwarzacz",
-                category: "Prezenty & Kreatywne",
-                status: "Gotowe",
-                icon: "terminal",
-                description: "Interaktywny zestaw łączący aplikację w Pythonie (pygame), stronę HTML/CSS/JS oraz sprzętowy odtwarzacz z wyświetlaczem OLED i modułem DFPlayer Mini.",
-                tags: ["Python pygame", "HTML/CSS/JS", "OLED", "DFPlayer Mini"],
-                notes: "Zakres realizacji:\n• Aplikacja desktopowa w Pythonie (pygame)\n• Interaktywna strona HTML/CSS/JS\n• Odtwarzacz audio na OLED + DFPlayer Mini"
-            },
-            {
-                id: 'air-ws-1',
-                title: "Warsztat & Prototypy WALL-E / Reaktor Łukowy",
-                category: "Warsztat & Inne",
-                status: "W budowie",
-                icon: "bot",
-                description: "Prototypowanie mechaniczne i elektroniczne z wykorzystaniem silników krokowych 28BYJ-48, multiplekserów I2C TCA9548A oraz siłownika zbudowanego z napędu CD/DVD.",
-                tags: ["28BYJ-48", "TCA9548A I2C", "Siłownik CD/DVD", "Prototypowanie"],
-                notes: "Wykorzystane podzespoły:\n• Silniki krokowe 28BYJ-48\n• Multipleksery I2C TCA9548A\n• Siłownik liniowy z odzyskanego napędu CD/DVD"
-            }
-        ];
+  <!-- MODAL PODGLĄDU -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Zamknij">×</button>
+      <div class="modal-meta" id="modalMeta"></div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalSummary"></p>
 
-        let projects = JSON.parse(localStorage.getItem('air_portfolio_clean_v1')) || defaultProjects;
-        let currentFilter = 'all';
+      <div class="modal-section">
+        <h3>Podzespoły i technologie</h3>
+        <div class="tags" id="modalHardware"></div>
+      </div>
 
-        function renderProjects() {
-            const grid = document.getElementById('projects-grid');
-            const filtered = currentFilter === 'all'
-                ? projects
-                : projects.filter(p => p.category === currentFilter);
+      <div class="modal-section">
+        <h3>Notatki techniczne</h3>
+        <p id="modalNotes"></p>
+      </div>
 
-            document.getElementById('stat-projects').textContent = projects.length;
+      <div class="modal-actions hidden" id="modalAdminActions">
+        <button class="btn btn-accent" id="editProjectBtn">Edytuj projekt</button>
+        <button class="btn btn-danger" id="deleteProjectBtn">Usuń projekt</button>
+      </div>
+    </div>
+  </div>
 
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-500 font-mono text-sm">Brak projektów w tej kategorii.</div>`;
-                return;
-            }
+  <!-- MODAL LOGOWANIA -->
+  <div class="modal-backdrop" id="loginBackdrop">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <button class="modal-close" id="loginClose" aria-label="Zamknij">×</button>
+      <div class="modal-meta">PANEL WŁAŚCICIELA</div>
+      <h2>Logowanie</h2>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" required placeholder="twoj@email.pl" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Hasło</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" />
+        </div>
+        <div class="error-msg" id="loginError"></div>
+        <button type="submit" class="btn btn-accent" style="width:100%;">Zaloguj się</button>
+      </form>
+    </div>
+  </div>
 
-            grid.innerHTML = filtered.map((proj, idx) => `
-                <article onclick="openProjectModal('${proj.id}')"
-                    class="card-enter cursor-pointer group flex flex-col justify-between rounded-2xl bg-surface border border-slateBorder p-6 hover:border-cyanGlow/60 hover:-translate-y-0.5 transition-all duration-200"
-                    style="animation-delay: ${idx * 35}ms">
-                    <div>
-                        <div class="flex items-start justify-between gap-3 mb-4">
-                            <div class="w-10 h-10 rounded-xl bg-[#0a0a0c] border border-slateBorder text-cyanGlow flex items-center justify-center group-hover:border-cyanGlow/50 transition-colors">
-                                <i data-lucide="${proj.icon || 'cpu'}" class="w-5 h-5"></i>
-                            </div>
-                            <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-[#0a0a0c] border border-slateBorder text-zinc-300">
-                                ${proj.status}
-                            </span>
-                        </div>
+  <!-- MODAL DODAWANIA / EDYCJI PROJEKTU -->
+  <div class="modal-backdrop" id="editorBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="editorClose" aria-label="Zamknij">×</button>
+      <div class="modal-meta" id="editorMeta">NOWY PROJEKT</div>
+      <h2 id="editorHeading">Dodaj projekt</h2>
+      <form id="editorForm">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="editTitle">Tytuł projektu *</label>
+          <input id="editTitle" required placeholder="np. Inteligentna zakładka e-Paper" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="editCategory">Kategoria *</label>
+            <input id="editCategory" required placeholder="np. Hardware, Elektronika, Web" />
+          </div>
+          <div class="field">
+            <label for="editStatus">Status</label>
+            <input id="editStatus" placeholder="np. W trakcie, Gotowy" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="editSummary">Krótki opis *</label>
+          <textarea id="editSummary" rows="2" required placeholder="O czym jest ten projekt?"></textarea>
+        </div>
+        <div class="field">
+          <label for="editHardware">Podzespoły / technologie (oddziel przecinkami)</label>
+          <input id="editHardware" placeholder="ESP32-S3, e-Paper 2.13, C++, HTML" />
+        </div>
+        <div class="field">
+          <label for="editNotes">Notatki techniczne</label>
+          <textarea id="editNotes" rows="4" placeholder="Szczegóły, schemat, wnioski..."></textarea>
+        </div>
+        <div class="error-msg" id="editorError"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn" id="editorCancel">Anuluj</button>
+          <button type="submit" class="btn btn-accent">Zapisz projekt</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-                        <div class="font-mono text-[10px] uppercase tracking-wider mb-1.5 text-cyanGlow/80">${proj.category}</div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-cyanGlow transition-colors mb-2.5 leading-snug">${proj.title}</h3>
-                        <p class="text-sm text-zinc-400 line-clamp-3 leading-relaxed mb-5">${proj.description}</p>
-                    </div>
+  <script>
+    // === TUTAJ WKLEJ SWOJE 2 DANE Z SUPABASE (Project Settings -> API) ===
+    const SUPABASE_URL = "https://lzbtibajqpnrcglvyojs.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Q7OiitpUHwo0s2ipGIr-eg_6oA3jfIL";
 
-                    <div class="pt-4 border-t border-slateBorder flex flex-wrap gap-1.5">
-                        ${proj.tags.slice(0, 4).map(tag => `
-                            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#0a0a0c] text-zinc-300 border border-slateBorder">${tag}</span>
-                        `).join('')}
-                        ${proj.tags.length > 4 ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#0a0a0c] text-cyanGlow border border-slateBorder">+${proj.tags.length - 4}</span>` : ''}
-                    </div>
-                </article>
-            `).join('');
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-            lucide.createIcons();
-        }
+    let projects = [];
+    let activeCategory = "Wszystkie";
+    let currentSession = null;
+    let selectedProject = null;
 
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filter-btn').forEach(b => {
-                    b.classList.remove('bg-cyanGlow', 'text-[#0a0a0c]');
-                    b.classList.add('bg-surface', 'text-zinc-400', 'border', 'border-slateBorder');
-                });
-                btn.classList.add('bg-cyanGlow', 'text-[#0a0a0c]');
-                btn.classList.remove('bg-surface', 'text-zinc-400', 'border', 'border-slateBorder');
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("grid");
+    const countLabelEl = document.getElementById("countLabel");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const loginBackdrop = document.getElementById("loginBackdrop");
+    const editorBackdrop = document.getElementById("editorBackdrop");
+    const addProjectBtn = document.getElementById("addProjectBtn");
+    const authBtn = document.getElementById("authBtn");
+    const modalAdminActions = document.getElementById("modalAdminActions");
 
-                currentFilter = btn.dataset.filter;
-                renderProjects();
-            });
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function updateAuthUI() {
+      const loggedIn = Boolean(currentSession);
+      addProjectBtn.classList.toggle("hidden", !loggedIn);
+      modalAdminActions.classList.toggle("hidden", !loggedIn);
+      authBtn.textContent = loggedIn ? "Wyloguj się" : "Edycja (zaloguj)";
+    }
+
+    async function loadProjects() {
+      if (SUPABASE_URL.includes("TUTAJ_WKLEJ")) {
+        countLabelEl.textContent = "Wymagana konfiguracja";
+        gridEl.innerHTML = `<div class="status-box">Wklej <code>SUPABASE_URL</code> i <code>SUPABASE_ANON_KEY</code> w kodzie <code>index.html</code>.</div>`;
+        return;
+      }
+
+      const { data, error } = await sb
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        countLabelEl.textContent = "Błąd odczytu";
+        gridEl.innerHTML = `<div class="status-box">Nie udało się pobrać projektów z Supabase: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      projects = data || [];
+      renderFilters();
+      renderGrid();
+    }
+
+    function renderFilters() {
+      const categories = ["Wszystkie", ...new Set(projects.map(p => p.category))];
+      if (!categories.includes(activeCategory)) activeCategory = "Wszystkie";
+
+      filtersEl.innerHTML = categories.map(cat => `
+        <button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderGrid();
         });
+      });
+    }
 
-        function openProjectModal(id) {
-            const proj = projects.find(p => p.id === id);
-            if (!proj) return;
+    function renderGrid() {
+      const filtered = activeCategory === "Wszystkie"
+        ? projects
+        : projects.filter(p => p.category === activeCategory);
 
-            document.getElementById('modal-title').textContent = proj.title;
-            document.getElementById('modal-category').textContent = proj.category;
-            document.getElementById('modal-status').textContent = proj.status;
-            document.getElementById('modal-description').textContent = proj.description;
-            document.getElementById('modal-notes').textContent = proj.notes || 'Brak dodatkowych notatek technicznych.';
-            document.getElementById('modal-tags').innerHTML = proj.tags.map(tag => `
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#0a0a0c] text-cyanGlow border border-slateBorder">${tag}</span>
-            `).join('');
+      countLabelEl.textContent = `${filtered.length} ${filtered.length === 1 ? "projekt" : "projektów"}`;
 
-            const modal = document.getElementById('projectModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="status-box">${currentSession ? "Brak projektów. Kliknij „+ Dodaj projekt”, aby utworzyć pierwszy." : "Brak projektów w tej kategorii."}</div>`;
+        return;
+      }
 
-        function closeProjectModal() {
-            const modal = document.getElementById('projectModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
+      gridEl.innerHTML = filtered.map(p => `
+        <article class="card" data-id="${escapeHtml(p.id)}">
+          <div class="card-top">
+            <span class="card-category">${escapeHtml(p.category)}</span>
+            <span>${escapeHtml(p.status || "")}</span>
+          </div>
+          <h2 class="card-title">${escapeHtml(p.title)}</h2>
+          <p class="card-summary">${escapeHtml(p.summary)}</p>
+          <div class="tags">
+            ${(p.hardware || []).slice(0, 4).map(h => `<span class="tag">${escapeHtml(h)}</span>`).join("")}
+            ${(p.hardware || []).length > 4 ? `<span class="tag">+${p.hardware.length - 4}</span>` : ""}
+          </div>
+        </article>
+      `).join("");
 
-        function openAddProjectModal() {
-            const modal = document.getElementById('addProjectModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeAddProjectModal() {
-            const modal = document.getElementById('addProjectModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
-
-        function handleAddProject(e) {
-            e.preventDefault();
-            const title = document.getElementById('new-title').value.trim();
-            const category = document.getElementById('new-category').value;
-            const status = document.getElementById('new-status').value;
-            const description = document.getElementById('new-desc').value.trim();
-            const notes = document.getElementById('new-notes').value.trim();
-            const tagsRaw = document.getElementById('new-tags').value.trim();
-
-            const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['Hardware'];
-
-            const newProj = {
-                id: 'air-' + Date.now(),
-                title,
-                category,
-                status,
-                icon: 'cpu',
-                description,
-                notes: notes || 'Projekt dodany lokalnie (localStorage).',
-                tags
-            };
-
-            projects.unshift(newProj);
-            localStorage.setItem('air_portfolio_clean_v1', JSON.stringify(projects));
-
-            e.target.reset();
-            closeAddProjectModal();
-            renderProjects();
-            showToast('Dodano nowy projekt do AIR.');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = msg;
-            toast.classList.remove('hidden', 'translate-y-4', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-4', 'opacity-0');
-                setTimeout(() => toast.classList.add('hidden'), 300);
-            }, 2600);
-        }
-
-        window.addEventListener('click', (e) => {
-            if (e.target.id === 'projectModal') closeProjectModal();
-            if (e.target.id === 'addProjectModal') closeAddProjectModal();
+      gridEl.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => {
+          const project = projects.find(p => p.id === card.dataset.id);
+          if (project) openModal(project);
         });
+      });
+    }
 
-        window.onload = function() {
-            renderProjects();
-            lucide.createIcons();
-        };
-    </script>
+    function openModal(p) {
+      selectedProject = p;
+      document.getElementById("modalMeta").textContent = `${p.category} · ${p.status || "Projekt"}`;
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalSummary").textContent = p.summary;
+      document.getElementById("modalHardware").innerHTML = (p.hardware || [])
+        .map(h => `<span class="tag">${escapeHtml(h)}</span>`).join("");
+      document.getElementById("modalNotes").textContent = p.notes || "—";
+      updateAuthUI();
+      modalBackdrop.classList.add("open");
+    }
+
+    function openEditor(project = null) {
+      document.getElementById("editorError").style.display = "none";
+      if (project) {
+        document.getElementById("editorMeta").textContent = "EDYCJA PROJEKTU";
+        document.getElementById("editorHeading").textContent = "Edytuj projekt";
+        document.getElementById("editId").value = project.id;
+        document.getElementById("editTitle").value = project.title || "";
+        document.getElementById("editCategory").value = project.category || "";
+        document.getElementById("editStatus").value = project.status || "";
+        document.getElementById("editSummary").value = project.summary || "";
+        document.getElementById("editHardware").value = (project.hardware || []).join(", ");
+        document.getElementById("editNotes").value = project.notes || "";
+      } else {
+        document.getElementById("editorMeta").textContent = "NOWY PROJEKT";
+        document.getElementById("editorHeading").textContent = "Dodaj projekt";
+        document.getElementById("editorForm").reset();
+        document.getElementById("editId").value = "";
+      }
+      modalBackdrop.classList.remove("open");
+      editorBackdrop.classList.add("open");
+    }
+
+    function closeAllModals() {
+      modalBackdrop.classList.remove("open");
+      loginBackdrop.classList.remove("open");
+      editorBackdrop.classList.remove("open");
+    }
+
+    // Zdarzenia UI
+    document.getElementById("modalClose").addEventListener("click", closeAllModals);
+    document.getElementById("loginClose").addEventListener("click", closeAllModals);
+    document.getElementById("editorClose").addEventListener("click", closeAllModals);
+    document.getElementById("editorCancel").addEventListener("click", closeAllModals);
+
+    [modalBackdrop, loginBackdrop, editorBackdrop].forEach(el => {
+      el.addEventListener("click", (e) => {
+        if (e.target === el) closeAllModals();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllModals();
+    });
+
+    authBtn.addEventListener("click", async () => {
+      if (currentSession) {
+        await sb.auth.signOut();
+      } else {
+        document.getElementById("loginError").style.display = "none";
+        loginBackdrop.classList.add("open");
+      }
+    });
+
+    addProjectBtn.addEventListener("click", () => openEditor(null));
+
+    document.getElementById("editProjectBtn").addEventListener("click", () => {
+      if (selectedProject) openEditor(selectedProject);
+    });
+
+    document.getElementById("deleteProjectBtn").addEventListener("click", async () => {
+      if (!selectedProject || !confirm(`Usunąć projekt „${selectedProject.title}”?`)) return;
+      const { error } = await sb.from("projects").delete().eq("id", selectedProject.id);
+      if (error) {
+        alert("Błąd usuwania: " + error.message);
+        return;
+      }
+      closeAllModals();
+      await loadProjects();
+    });
+
+    // Logowanie
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      errEl.style.display = "none";
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = "Nieprawidłowy e-mail lub hasło.";
+        errEl.style.display = "block";
+        return;
+      }
+      closeAllModals();
+      e.target.reset();
+    });
+
+    // Zapis projektu (dodawanie / edycja)
+    document.getElementById("editorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("editorError");
+      errEl.style.display = "none";
+
+      const id = document.getElementById("editId").value || `proj-${Date.now()}`;
+      const hardwareRaw = document.getElementById("editHardware").value;
+      const payload = {
+        id,
+        title: document.getElementById("editTitle").value.trim(),
+        category: document.getElementById("editCategory").value.trim(),
+        status: document.getElementById("editStatus").value.trim(),
+        summary: document.getElementById("editSummary").value.trim(),
+        hardware: hardwareRaw.split(",").map(s => s.trim()).filter(Boolean),
+        notes: document.getElementById("editNotes").value.trim()
+      };
+
+      const { error } = await sb.from("projects").upsert(payload);
+      if (error) {
+        errEl.textContent = "Nie udało się zapisać: " + error.message;
+        errEl.style.display = "block";
+        return;
+      }
+      closeAllModals();
+      await loadProjects();
+    });
+
+    // Nasłuchiwanie sesji logowania
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentSession = session;
+      updateAuthUI();
+    });
+
+    async function init() {
+      const { data } = await sb.auth.getSession();
+      currentSession = data?.session || null;
+      updateAuthUI();
+      await loadProjects();
+    }
+
+    init();
+  </script>
 </body>
 </html>
